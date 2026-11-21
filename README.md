@@ -1,12 +1,21 @@
-# Pinyin Tone Practice
+# Mandarin Practice
 
-Flashcards for Mandarin pronunciation: see the pinyin, say it, press **Hear teacher**, then mark ✓ or ✗.
+Five tabs:
+
+- **Words**: see the English, say it in Mandarin, then reveal the characters and pinyin and hear your teacher.
+- **Listening**: hear the Mandarin, say what it means, then reveal the English.
+- **Pinyin**: see the pinyin, say it, press **Hear teacher**. Includes the sound drills.
+- **Dialogues**: short conversations. Listen through, or play A or B: your partner's lines play automatically, and on your turn you see the English and say your line.
+- **Browse**: every word by lesson, with play buttons.
+
+In Words, Listening and Pinyin you mark yourself ✓ or ✗, and each tab keeps its own progress.
 
 ## What's in this folder
 
 ```
 index.html        the app (no build step)
 cards.json        the word list
+dialogues.json    the conversations
 audio/            teacher recordings, one folder per lesson
   2026-10-26/
     65-wo.m4a
@@ -39,4 +48,21 @@ Progress (✓/✗ history) is saved in the browser on each device. It is not sto
 
 3. Commit. Vercel redeploys automatically within a minute.
 
+Words and Listening use cards that have both `hanzi` and `meaning`. Sound drills only appear in Pinyin.
+
 If the teacher sends one long recording, it has to be split into one clip per word first.
+
+## Adding a dialogue
+
+Add an entry to `dialogues.json`. `speaker` is `A` or `B`. `audio` is optional; lines without it play in the device's Chinese voice (on iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese, to download a better one).
+
+```json
+{
+  "id": "cafe-1",
+  "title": "Ordering coffee",
+  "lines": [
+    {"speaker": "A", "hanzi": "你要什么？", "pinyin": "Nǐ yào shénme?", "english": "What would you like?", "audio": "audio/2026-11-30/d1-01.m4a"},
+    {"speaker": "B", "hanzi": "我要一杯咖啡。", "pinyin": "Wǒ yào yì bēi kāfēi.", "english": "I'd like a coffee."}
+  ]
+}
+```

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "greetings-1",
+    "title": "Saying hello",
+    "a": "Friend",
+    "b": "You",
+    "note": "Starter dialogue written by Claude from your first lessons. Ask your teacher to check it and record it. Until then it plays in your device's Chinese voice.",
+    "lines": [
+      {"speaker": "A", "hanzi": "你好！", "pinyin": "Nǐ hǎo!", "english": "Hello!"},
+      {"speaker": "B", "hanzi": "你好！", "pinyin": "Nǐ hǎo!", "english": "Hello!"},
+      {"speaker": "A", "hanzi": "你好吗？", "pinyin": "Nǐ hǎo ma?", "english": "How are you?"},
+      {"speaker": "B", "hanzi": "我很好，你呢？", "pinyin": "Wǒ hěn hǎo, nǐ ne?", "english": "I'm well. And you?"},
+      {"speaker": "A", "hanzi": "我也很好。谢谢！", "pinyin": "Wǒ yě hěn hǎo. Xièxie!", "english": "I'm well too. Thanks!"},
+      {"speaker": "B", "hanzi": "不客气。", "pinyin": "Bú kèqi.", "english": "You're welcome."}
+    ]
+  },
+  {
+    "id": "bank-1",
+    "title": "Where do you work?",
+    "a": "New contact",
+    "b": "You",
+    "note": "Starter dialogue written by Claude using your 26 Oct words (nín, yínháng, Huìfēng yínháng). Ask your teacher to check it and record it.",
+    "lines": [
+      {"speaker": "A", "hanzi": "您好！", "pinyin": "Nín hǎo!", "english": "Hello! (polite)"},
+      {"speaker": "B", "hanzi": "您好！", "pinyin": "Nín hǎo!", "english": "Hello! (polite)"},
+      {"speaker": "A", "hanzi": "您在银行工作吗？", "pinyin": "Nín zài yínháng gōngzuò ma?", "english": "Do you work at a bank?"},
+      {"speaker": "B", "hanzi": "是，我在汇丰银行工作。", "pinyin": "Shì, wǒ zài Huìfēng yínháng gōngzuò.", "english": "Yes, I work at HSBC."},
+      {"speaker": "A", "hanzi": "我在中国银行工作。", "pinyin": "Wǒ zài Zhōngguó yínháng gōngzuò.", "english": "I work at Bank of China."},
+      {"speaker": "B", "hanzi": "很高兴认识您！", "pinyin": "Hěn gāoxìng rènshi nín!", "english": "Very nice to meet you!"}
+    ]
+  }
+]

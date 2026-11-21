@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pinyin">
+<meta name="apple-mobile-web-app-title" content="Mandarin">
 <meta name="theme-color" content="#5b2a6e">
-<title>Pinyin Tone Practice</title>
+<title>Mandarin Practice</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&family=Noto+Serif:wght@500;600&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
@@ -113,27 +113,76 @@ td .han{font-family:var(--han);font-size:17px}
 @media (prefers-reduced-motion: no-preference){.answer{animation:in .18s ease-out}@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}}
 @media (max-width:520px){.grade .btn{min-width:0;flex:1}.btn kbd{display:none}}
 .grade .mark{white-space:nowrap}
+
+/* ---- additions: tabs, word cards, dialogues ---- */
+nav{flex-wrap:wrap}
+@media (max-width:480px){nav{width:100%;justify-content:space-between}nav{gap:0}nav a{padding:6px 7px;font-size:13.5px}}
+.en{font:500 clamp(30px,7vw,48px)/1.2 var(--display);text-wrap:balance;max-width:20ch}
+.answer .h.big{font-size:52px}
+.answer .py{font-size:clamp(28px,6vw,40px)}
+.talkbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer;color:var(--muted);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.chat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 14px;display:flex;flex-direction:column;gap:12px;min-height:320px}
+.line{display:flex;gap:8px;align-items:flex-end}
+.line.B{flex-direction:row-reverse}
+.who{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;background:var(--line);color:var(--ink)}
+.line.me .who{background:var(--accent);color:var(--accent-ink)}
+.bubble{max-width:min(80%,520px);border:1px solid var(--line);border-radius:14px;padding:9px 13px;background:var(--bg);display:flex;flex-direction:column;gap:2px;cursor:pointer;text-align:left}
+.line.B .bubble{align-items:flex-end;text-align:right}
+.line.me .bubble{background:var(--accent-soft);border-color:var(--accent)}
+.line.cur .bubble{box-shadow:0 0 0 2px var(--accent)}
+.bubble .hz{font:500 22px/1.35 var(--han)}
+.bubble .pyl{font:500 16px/1.3 var(--display)}
+.bubble .eng{font-size:13px;color:var(--muted)}
+.bubble .yourturn{font-size:13px;color:var(--accent);font-weight:600}
+.chatctl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.banner{font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding:4px 10px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><h1>Pinyin Tone Practice</h1><span class="han">声调练习</span></div>
+    <div class="brand"><h1>Mandarin Practice</h1><span class="han">普通话练习</span></div>
     <nav aria-label="Sections">
-      <a href="#practice" data-view="practice">Practice</a>
-      <a href="#library" data-view="library">Library</a>
+      <a href="#words" data-view="words">Words</a>
+      <a href="#listen" data-view="listen">Listening</a>
+      <a href="#tones" data-view="tones">Pinyin</a>
+      <a href="#talk" data-view="talk">Dialogues</a>
+      <a href="#browse" data-view="browse">Browse</a>
     </nav>
   </header>
   <div class="status" id="status">Loading…</div>
 
-  <section class="view" id="v-practice">
+  <!-- WORDS: English -> Mandarin -->
+  <section class="view" id="v-words">
     <div class="bar">
-      <select id="deck" aria-label="Which words to practise"></select>
-      <label class="tog"><input type="checkbox" id="hints" checked> Tone colours</label>
-      <label class="tog"><input type="checkbox" id="slow"> Slow playback</label>
-      <div class="deckstats" id="deckstats"></div>
+      <select id="wDeck" aria-label="Which words to practise"></select>
+      <label class="tog"><input type="checkbox" id="wHints" checked> Tone colours</label>
+      <div class="deckstats" id="wStats"></div>
     </div>
-    <div class="card" id="card"></div>
+    <div class="card" id="wCard"></div>
+  </section>
+
+  <!-- LISTENING: Mandarin audio -> English -->
+  <section class="view" id="v-listen">
+    <div class="bar">
+      <select id="lDeck" aria-label="Which words to practise"></select>
+      <label class="tog"><input type="checkbox" id="lHints" checked> Tone colours</label>
+      <div class="deckstats" id="lStats"></div>
+    </div>
+    <div class="card" id="lCard"></div>
+  </section>
+
+  <!-- PINYIN: pinyin -> say it -->
+  <section class="view" id="v-tones">
+    <div class="bar">
+      <select id="tDeck" aria-label="Which words to practise"></select>
+      <label class="tog"><input type="checkbox" id="tHints" checked> Tone colours</label>
+      <div class="deckstats" id="tStats"></div>
+    </div>
+    <div class="card" id="tCard"></div>
     <div class="legend">
       <span class="t1"><b>1</b> high level ā</span>
       <span class="t2"><b>2</b> rising á</span>
@@ -143,10 +192,28 @@ td .han{font-family:var(--han);font-size:17px}
     </div>
   </section>
 
-  <section class="view" id="v-library">
+  <!-- DIALOGUES -->
+  <section class="view" id="v-talk">
+    <div class="talkbar">
+      <select id="dSel" aria-label="Which dialogue"></select>
+      <div class="seg" role="group" aria-label="Your role" id="roleSeg">
+        <button data-role="listen" aria-pressed="true">Listen</button>
+        <button data-role="A" aria-pressed="false">I'm A</button>
+        <button data-role="B" aria-pressed="false">I'm B</button>
+      </div>
+      <label class="tog"><input type="checkbox" id="dPinyin"> Pinyin hint on my turn</label>
+    </div>
+    <div id="dNote"></div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="chatctl" id="chatctl"></div>
+  </section>
+
+  <!-- BROWSE -->
+  <section class="view" id="v-browse">
     <div id="lib"></div>
     <div class="bar"><span style="flex:1"></span><span class="note" id="resetMsg"></span><button class="btn small" id="reset">Reset my progress</button></div>
   </section>
+  <div class="bar"><label class="tog"><input type="checkbox" id="slow"> Slow playback</label></div>
 </div>
 <audio id="player" preload="auto"></audio>
 <script>
@@ -202,155 +269,327 @@ function renderPinyin(p, cls = ""){
 }
 
 
+
 /* ---------- state ---------- */
 const KEY = "pinyin-progress-v1";
-let cards = [], progress = {}, loaded = false;
+let cards = [], dialogues = [], progress = {}, loaded = false;
 try { progress = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { progress = {}; }
 function saveProgress(){ try { localStorage.setItem(KEY, JSON.stringify(progress)); } catch (e) {} }
 const player = $("#player"), statusEl = $("#status");
 function setStatus(t, err){ statusEl.textContent = t; statusEl.classList.toggle("err", !!err); }
+const byId = id => cards.find(c => c.id === id);
 
-function level(c){
-  const p = progress[c.id];
+/* ---------- audio: teacher clips, or the device's Chinese voice ---------- */
+let playToken = 0;
+function playFile(src){
+  const tok = ++playToken;
+  return new Promise(res => {
+    try { speechSynthesis.cancel(); } catch (e) {}
+    player.onended = () => res(); player.onerror = () => { setStatus("Couldn't play " + src + ". Check the file is in the audio folder.", true); res(); };
+    player.src = src; player.playbackRate = $("#slow").checked ? 0.75 : 1;
+    player.play().catch(() => res());
+    if (tok !== playToken) res();
+  });
+}
+let zhVoice = null;
+function pickVoice(){
+  try {
+    const vs = speechSynthesis.getVoices();
+    zhVoice = vs.find(v => /^zh[-_]CN/i.test(v.lang) && /tingting|xiaoxiao|google/i.test(v.name)) || vs.find(v => /^zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang) && !/HK|TW/i.test(v.lang)) || null;
+  } catch (e) {}
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text){
+  ++playToken;
+  return new Promise(res => {
+    if (!("speechSynthesis" in window)) return res();
+    try {
+      player.pause(); speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = "zh-CN"; if (zhVoice) u.voice = zhVoice;
+      u.rate = $("#slow").checked ? 0.6 : 0.85; u.onend = () => res(); u.onerror = () => res();
+      speechSynthesis.speak(u);
+    } catch (e) { res(); }
+  });
+}
+function sayItem(x){ return x.audio ? playFile(x.audio) : (x.hanzi ? speak(x.hanzi) : Promise.resolve()); }
+function stopAll(){ ++playToken; try { player.pause(); speechSynthesis.cancel(); } catch (e) {} }
+
+/* ---------- flashcard decks (shared engine) ---------- */
+const decks = {
+  words: { prefix: "w:", sel: "#wDeck", stats: "#wStats", card: "#wCard", hints: "#wHints",
+           filter: c => !c.drill && c.meaning && c.hanzi },
+  listen: { prefix: "l:", sel: "#lDeck", stats: "#lStats", card: "#lCard", hints: "#lHints",
+           filter: c => !c.drill && c.meaning && (c.audio || c.hanzi) },
+  tones: { prefix: "", sel: "#tDeck", stats: "#tStats", card: "#tCard", hints: "#tHints",
+           filter: c => true }
+};
+for (const d of Object.values(decks)) Object.assign(d, {queue: [], qi: 0, revealed: false, results: [], key: "all"});
+
+function level(c, d){
+  const p = progress[d.prefix + c.id];
   if (!p || !p.seen) return "new";
   if (p.box <= 0) return "shaky";
   if (p.box <= 2) return "learning";
   return "solid";
 }
-function weeks(){
+function groups(list){
   const map = new Map();
-  cards.forEach((c, i) => { const w = c.week || "Unsorted"; if (!map.has(w)) map.set(w, {week: w, list: [], key: ""}); const g = map.get(w); g.list.push(c); if ((c.id || "") > g.key) g.key = c.id || ""; });
+  list.forEach(c => { const w = c.week || "Unsorted"; if (!map.has(w)) map.set(w, {week: w, list: [], key: ""}); const g = map.get(w); g.list.push(c); if ((c.id || "") > g.key) g.key = c.id || ""; });
   return [...map.values()].sort((a, b) => b.key.localeCompare(a.key));
 }
-async function play(src){
-  if (!src) return;
-  try { player.src = src; player.playbackRate = $("#slow").checked ? 0.75 : 1; await player.play(); }
-  catch (e) { setStatus("Couldn't play " + src + ". Check the file is in the audio folder.", true); }
+function pool(d, key){
+  const all = cards.filter(d.filter);
+  if (key === "all") return all;
+  if (key === "work") return all.filter(c => { const l = level(c, d); return l === "shaky" || l === "new"; });
+  return all.filter(c => (c.week || "Unsorted") === key);
 }
-
-/* ---------- practice ---------- */
-let queue = [], qi = 0, revealed = false, results = [], deckKey = "all";
-function deckCards(key){
-  if (key === "all") return cards.slice();
-  if (key === "work") return cards.filter(c => { const l = level(c); return l === "shaky" || l === "new"; });
-  return cards.filter(c => (c.week || "Unsorted") === key);
+function buildSelect(d){
+  const sel = $(d.sel), all = cards.filter(d.filter);
+  sel.innerHTML = `<option value="all">All (${all.length})</option><option value="work">Needs work (${pool(d, "work").length})</option>` +
+    groups(all).map(g => `<option value="${esc(g.week)}">${esc(g.week)} (${g.list.length})</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === d.key) ? d.key : "all"; d.key = sel.value;
 }
-function buildDeckSelect(){
-  const sel = $("#deck");
-  sel.innerHTML = `<option value="all">All words (${cards.length})</option><option value="work">Needs work (${deckCards("work").length})</option>` +
-    weeks().map(w => `<option value="${esc(w.week)}">${esc(w.week)} (${w.list.length})</option>`).join("");
-  sel.value = [...sel.options].some(o => o.value === deckKey) ? deckKey : "all"; deckKey = sel.value;
+function startRound(d, list){
+  const p = list || pool(d, d.key);
+  d.queue = p.map(c => ({id: c.id, k: (progress[d.prefix + c.id]?.box ?? -1) + Math.random() * 1.5})).sort((a, b) => a.k - b.k).map(x => x.id);
+  d.qi = 0; d.revealed = false; d.listened = false; d.results = []; renderDeck(d);
 }
-function startRound(list){
-  const pool = list || deckCards(deckKey);
-  queue = pool.map(c => ({id: c.id, k: (progress[c.id]?.box ?? -1) + Math.random() * 1.5})).sort((a, b) => a.k - b.k).map(x => x.id);
-  qi = 0; revealed = false; results = []; renderCard();
+function renderStats(d){
+  const n = {new: 0, shaky: 0, learning: 0, solid: 0}; pool(d, d.key).forEach(c => n[level(c, d)]++);
+  $(d.stats).innerHTML = `<span class="chip solid">${n.solid} solid</span><span class="chip learning">${n.learning} learning</span><span class="chip shaky">${n.shaky} shaky</span><span class="chip">${n.new} new</span>`;
 }
-const byId = id => cards.find(c => c.id === id);
-function current(){ return byId(queue[qi]); }
-function renderStats(){
-  const n = {new: 0, shaky: 0, learning: 0, solid: 0}; deckCards(deckKey).forEach(c => n[level(c)]++);
-  $("#deckstats").innerHTML = `<span class="chip solid">${n.solid} solid</span><span class="chip learning">${n.learning} learning</span><span class="chip shaky">${n.shaky} shaky</span><span class="chip">${n.new} new</span>`;
-}
-function renderCard(){
-  const el = $("#card"); renderStats(); el.classList.toggle("plain", !$("#hints").checked);
+function renderDeck(d){
+  const el = $(d.card); renderStats(d); el.classList.toggle("plain", !$(d.hints).checked);
   if (!loaded) { el.innerHTML = `<p class="muted">Loading your words…</p>`; return; }
-  if (!cards.length) { el.innerHTML = `<p class="prompt">No words yet. Add some to cards.json.</p>`; return; }
-  if (!queue.length) { el.innerHTML = `<p class="prompt">Nothing in this set yet.</p>`; return; }
-  const c = current();
+  if (!d.queue.length) { el.innerHTML = `<p class="prompt">${d === decks.words ? "No words with an English meaning in this set yet." : "Nothing in this set yet."}</p>`; return; }
+  const c = byId(d.queue[d.qi]);
   if (!c) {
-    const g = results.filter(r => r === 1).length, a = results.filter(r => r === 0).length;
-    const miss = queue.filter((id, i) => results[i] === 0);
+    const g = d.results.filter(r => r === 1).length, a = d.results.filter(r => r === 0).length;
+    const miss = d.queue.filter((id, i) => d.results[i] === 0);
     el.innerHTML = `<p class="meta">Round complete</p>
       <div class="py" style="font-size:44px"><span class="t3">✓ ${g}</span><span class="sep">&nbsp;·&nbsp;</span><span class="t1">✗ ${a}</span></div>
-      <div class="row"><button class="btn primary" id="again">Go again</button>${miss.length ? `<button class="btn" id="misses">Redo the ${miss.length} wrong</button>` : ""}</div>`;
-    $("#again").onclick = () => startRound();
-    if (miss.length) $("#misses").onclick = () => startRound(miss.map(byId).filter(Boolean));
+      <div class="row"><button class="btn primary" data-act="again">Go again</button>${miss.length ? `<button class="btn" data-act="misses">Redo the ${miss.length} wrong</button>` : ""}</div>`;
+    el.querySelector('[data-act="again"]').onclick = () => startRound(d);
+    const m = el.querySelector('[data-act="misses"]'); if (m) m.onclick = () => startRound(d, miss.map(byId).filter(Boolean));
     return;
   }
+  const meta = `<div class="meta"><span>${d.qi + 1} / ${d.queue.length}</span><span>${esc(c.week || "")}</span>${c.drill ? `<span class="chip">sound drill</span>` : ""}<span class="chip ${level(c, d)}">${level(c, d)}</span></div>`;
   const tip = c.tip ? `<p class="note" style="max-width:46ch">Tip: ${esc(c.tip)}</p>` : "";
-  el.innerHTML = `
-    <div class="meta"><span>${qi + 1} / ${queue.length}</span><span>${esc(c.week || "")}</span>${c.drill ? `<span class="chip">sound drill</span>` : ""}<span class="chip ${level(c)}">${level(c)}</span></div>
-    ${renderPinyin(c.pinyin, c.drill ? "drill" : "")}
-    ${revealed ? `<div class="answer">${c.hanzi ? `<div class="h" lang="zh-CN">${esc(c.hanzi)}</div>` : ""}${c.meaning ? `<div class="m">${esc(c.meaning)}</div>` : ""}</div>${tip}`
-               : `<p class="prompt">${c.drill ? "Say the sound out loud." : "Say it out loud. Watch the tone shapes above each syllable."}<br>Then press <b>Hear teacher</b> to compare.</p>${tip}`}
-    <div class="row">${c.audio ? `<button class="btn ${revealed ? "" : "primary"}" id="hear">${revealed ? "Replay teacher" : "Hear teacher"}<kbd>Space</kbd></button>`
-                                : `<button class="btn ${revealed ? "" : "primary"}" id="hear">${revealed ? "No recording yet" : "Show answer"}<kbd>Space</kbd></button>`}</div>
-    ${revealed ? `<p class="note">Did it match?</p><div class="row grade">
+  let body, btn;
+  if (d === decks.listen) {
+    const voice = c.audio ? "" : `<span class="note">computer voice</span>`;
+    body = d.revealed
+      ? `<div class="en">${esc(c.meaning)}</div><div class="answer"><div class="h" lang="zh-CN">${esc(c.hanzi)}</div>${renderPinyin(c.pinyin)}</div>`
+      : `<p class="prompt">Listen. What does it mean in English?<br>Say your answer, then press <b>Reveal English</b>.</p>${voice}`;
+    el.innerHTML = meta + body + `<div class="row"><button class="btn ${d.revealed ? "" : "primary"}" data-act="play" style="${d.revealed ? "" : "font-size:20px;padding:14px 28px"}">${d.listened || d.revealed ? "▶ Play again" : "▶ Play"}<kbd>Space</kbd></button>` +
+      (d.revealed ? "" : `<button class="btn" data-act="hear">Reveal English<kbd>Enter</kbd></button>`) + `</div>` +
+      (d.revealed ? `<p class="note">Did you understand it?</p><div class="row grade">
       <button class="btn again mark" data-g="0">✗ Wrong<kbd>1</kbd></button>
-      <button class="btn got mark" data-g="1">✓ Right<kbd>2</kbd></button></div>` : ""}`;
-  $("#hear").onclick = hear;
-  el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(+b.dataset.g));
+      <button class="btn got mark" data-g="1">✓ Right<kbd>2</kbd></button></div>` : "");
+    el.querySelector('[data-act="play"]').onclick = () => listenPlay(d);
+    const r = el.querySelector('[data-act="hear"]'); if (r) r.onclick = () => { d.revealed = true; renderDeck(d); };
+    el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(d, +b.dataset.g));
+    return;
+  }
+  if (d === decks.words) {
+    body = `<div class="en">${esc(c.meaning)}</div>` + (d.revealed
+      ? `<div class="answer"><div class="h big" lang="zh-CN">${esc(c.hanzi)}</div>${renderPinyin(c.pinyin)}</div>`
+      : `<p class="prompt">How do you say this in Mandarin? Say it out loud,<br>then press <b>Reveal &amp; listen</b>.</p>`);
+    btn = d.revealed ? (c.audio ? "Replay teacher" : "Play computer voice") : "Reveal &amp; listen";
+  } else {
+    body = renderPinyin(c.pinyin, c.drill ? "drill" : "") + (d.revealed
+      ? `<div class="answer">${c.hanzi ? `<div class="h" lang="zh-CN">${esc(c.hanzi)}</div>` : ""}${c.meaning ? `<div class="m">${esc(c.meaning)}</div>` : ""}</div>${tip}`
+      : `<p class="prompt">${c.drill ? "Say the sound out loud." : "Say it out loud. Watch the tone shapes above each syllable."}<br>Then press <b>Hear teacher</b> to compare.</p>${tip}`);
+    btn = c.audio ? (d.revealed ? "Replay teacher" : "Hear teacher") : (d.revealed ? "No recording yet" : "Show answer");
+  }
+  el.innerHTML = meta + body + `<div class="row"><button class="btn ${d.revealed ? "" : "primary"}" data-act="hear">${btn}<kbd>Space</kbd></button></div>` +
+    (d.revealed ? `<p class="note">Did you get it right?</p><div class="row grade">
+      <button class="btn again mark" data-g="0">✗ Wrong<kbd>1</kbd></button>
+      <button class="btn got mark" data-g="1">✓ Right<kbd>2</kbd></button></div>` : "");
+  el.querySelector('[data-act="hear"]').onclick = () => hear(d);
+  el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => grade(d, +b.dataset.g));
 }
-function hear(){
-  const c = current(); if (!c) return;
-  if (!revealed) { revealed = true; renderCard(); }
-  if (c.audio) play(c.audio);
+function listenPlay(d){
+  const c = byId(d.queue[d.qi]); if (!c) return;
+  if (!d.listened) { d.listened = true; renderDeck(d); }
+  sayItem(c);
 }
-function grade(right){
-  const c = current(); if (!c || !revealed) return;
-  const p = progress[c.id] || {box: 0, seen: 0};
+function hear(d){
+  const c = byId(d.queue[d.qi]); if (!c) return;
+  if (d === decks.listen) { listenPlay(d); return; }
+  if (!d.revealed) { d.revealed = true; renderDeck(d); }
+  if (c.audio) playFile(c.audio); else if (d === decks.words) speak(c.hanzi);
+}
+function grade(d, right){
+  const c = byId(d.queue[d.qi]); if (!c || !d.revealed) return;
+  const k = d.prefix + c.id, p = progress[k] || {box: 0, seen: 0};
   p.seen++; p.last = new Date().toISOString(); p.box = right ? Math.min(5, p.box + 1) : 0;
-  progress[c.id] = p; results[qi] = right; saveProgress();
-  qi++; revealed = false; renderCard();
+  progress[k] = p; d.results[d.qi] = right; saveProgress();
+  d.qi++; d.revealed = false; d.listened = false; renderDeck(d);
+  if (d === decks.listen && byId(d.queue[d.qi])) listenPlay(d); // next clip plays straight away
 }
-document.addEventListener("keydown", e => {
-  if (currentView() !== "practice" || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-  if (e.code === "Space") { e.preventDefault(); hear(); }
-  else if (e.code === "Digit1") grade(0);
-  else if (e.code === "Digit2") grade(1);
-  else if (e.code === "ArrowRight" && current()) { qi++; revealed = false; renderCard(); }
-});
-$("#deck").onchange = e => { deckKey = e.target.value; startRound(); };
-$("#hints").onchange = renderCard;
+for (const d of Object.values(decks)) {
+  $(d.sel).onchange = e => { d.key = e.target.value; startRound(d); };
+  $(d.hints).onchange = () => renderDeck(d);
+}
 
-/* ---------- library ---------- */
-function renderLibrary(){
+/* ---------- dialogues ---------- */
+const talk = {dlg: null, role: "listen", step: 0, revealed: false, playingAll: false};
+function buildDialogueSelect(){
+  const sel = $("#dSel");
+  sel.innerHTML = dialogues.length ? dialogues.map((x, i) => `<option value="${i}">${esc(x.title)}</option>`).join("") : `<option>No dialogues yet</option>`;
+  talk.dlg = dialogues[0] || null; startTalk();
+}
+function startTalk(){ stopAll(); talk.step = 0; talk.revealed = false; talk.playingAll = false; renderTalk(); }
+function lineHtml(l, i, opts){
+  const me = talk.role === l.speaker, hidden = opts.hidden;
+  const name = l.speaker === "A" ? (talk.dlg.a || "A") : (talk.dlg.b || "B");
+  return `<div class="line ${l.speaker === "B" ? "B" : "A"} ${me ? "me" : ""} ${opts.cur ? "cur" : ""}" data-i="${i}">
+    <div class="who" title="${esc(name)}">${esc(l.speaker)}</div>
+    <div class="bubble" role="button" tabindex="0" aria-label="${hidden ? "Your line" : "Play this line"}">
+      ${hidden
+        ? `<span class="yourturn">Your turn: say it in Mandarin</span><span class="eng" style="font-size:15px;color:var(--ink)">${esc(l.english)}</span>${$("#dPinyin").checked ? `<span class="pyl">${esc(l.pinyin)}</span>` : ""}`
+        : `<span class="hz" lang="zh-CN">${esc(l.hanzi)}</span><span class="pyl">${esc(l.pinyin)}</span><span class="eng">${esc(l.english)}</span>`}
+    </div></div>`;
+}
+function renderTalk(){
+  const chat = $("#chat"), ctl = $("#chatctl"), d = talk.dlg;
+  document.querySelectorAll("#roleSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.role === talk.role));
+  if (!d) { chat.innerHTML = `<p class="empty">No dialogues yet. Add some to dialogues.json.</p>`; ctl.innerHTML = ""; $("#dNote").innerHTML = ""; return; }
+  $("#dNote").innerHTML = d.note ? `<p class="banner">${esc(d.note)}</p>` : "";
+  const lines = d.lines || [];
+  const done = talk.step >= lines.length;
+  let html = "";
+  for (let i = 0; i <= Math.min(talk.step, lines.length - 1); i++) {
+    const l = lines[i], mine = talk.role === l.speaker, cur = i === talk.step;
+    html += lineHtml(l, i, {cur, hidden: cur && mine && !talk.revealed});
+  }
+  chat.innerHTML = html || `<p class="empty">Press Start.</p>`;
+  const last = chat.lastElementChild; if (last && last.scrollIntoView) last.scrollIntoView({block: "nearest"});
+  if (done) {
+    ctl.innerHTML = `<span class="note">Dialogue complete.</span><button class="btn primary" data-c="restart">Again</button>` +
+      (talk.role !== "listen" ? `<button class="btn" data-c="swap">Swap roles</button>` : `<button class="btn" data-c="roleA">Try it as A</button>`);
+  } else {
+    const l = lines[talk.step], mine = talk.role === l.speaker;
+    if (mine && !talk.revealed) ctl.innerHTML = `<button class="btn primary" data-c="reveal">Reveal &amp; listen<kbd>Space</kbd></button>`;
+    else ctl.innerHTML = `<button class="btn" data-c="replay">Replay line</button><button class="btn primary" data-c="next">${talk.step === lines.length - 1 ? "Finish" : "Next line"}<kbd>Space</kbd></button>` +
+      (talk.role === "listen" ? `<button class="btn" data-c="all">${talk.playingAll ? "Stop" : "Play all"}</button>` : "");
+  }
+  const noAudio = lines.some(l => !l.audio);
+  if (noAudio && !("speechSynthesis" in window)) ctl.insertAdjacentHTML("beforeend", `<span class="note">This browser has no Chinese voice for lines without a recording.</span>`);
+}
+function curLine(){ return talk.dlg && (talk.dlg.lines || [])[talk.step]; }
+function talkAdvance(){
+  const lines = talk.dlg.lines || [];
+  talk.step++; talk.revealed = false; renderTalk();
+  const l = curLine();
+  if (l && talk.role !== l.speaker) sayItem(l);
+}
+function talkPrimary(){
+  const l = curLine(); if (!l) { startTalk(); return; }
+  if (talk.role === l.speaker && !talk.revealed) { talk.revealed = true; renderTalk(); sayItem(l); }
+  else talkAdvance();
+}
+async function playAll(){
+  talk.playingAll = true; renderTalk();
+  const lines = talk.dlg.lines || [];
+  while (talk.playingAll && talk.step < lines.length) {
+    const tok = playToken;
+    await sayItem(lines[talk.step]);
+    if (!talk.playingAll) break;
+    await new Promise(r => setTimeout(r, 500));
+    if (!talk.playingAll) break;
+    if (talk.step < lines.length - 1) { talk.step++; renderTalk(); } else { talk.step++; break; }
+  }
+  talk.playingAll = false; renderTalk();
+}
+$("#chatctl").addEventListener("click", e => {
+  const b = e.target.closest("[data-c]"); if (!b) return; const c = b.dataset.c;
+  if (c === "reveal" || c === "next") { talk.playingAll = false; talkPrimary(); }
+  if (c === "replay") { const l = curLine(); if (l) sayItem(l); }
+  if (c === "restart") { startTalk(); firstLine(); }
+  if (c === "swap") { talk.role = talk.role === "A" ? "B" : "A"; startTalk(); firstLine(); }
+  if (c === "roleA") { talk.role = "A"; startTalk(); firstLine(); }
+  if (c === "all") { if (talk.playingAll) { talk.playingAll = false; stopAll(); renderTalk(); } else playAll(); }
+});
+function firstLine(){ const l = curLine(); if (l && talk.role !== l.speaker) sayItem(l); }
+$("#chat").addEventListener("click", e => {
+  const ln = e.target.closest(".line"); if (!ln) return;
+  const i = +ln.dataset.i, l = talk.dlg.lines[i];
+  if (i === talk.step && talk.role === l.speaker && !talk.revealed) { talkPrimary(); return; }
+  sayItem(l);
+});
+$("#chat").addEventListener("keydown", e => { if ((e.key === "Enter") && e.target.classList.contains("bubble")) { e.preventDefault(); e.target.click(); } });
+$("#roleSeg").addEventListener("click", e => { const b = e.target.closest("[data-role]"); if (!b) return; talk.role = b.dataset.role; startTalk(); firstLine(); });
+$("#dSel").onchange = e => { talk.dlg = dialogues[+e.target.value] || null; startTalk(); };
+$("#dPinyin").onchange = renderTalk;
+
+/* ---------- browse ---------- */
+function renderBrowse(){
   const el = $("#lib");
   if (!cards.length) { el.innerHTML = `<div class="panel"><p class="empty">No words yet.</p></div>`; return; }
-  el.innerHTML = weeks().map(w => `<div class="panel week" style="margin-bottom:14px">
-    <h3>${esc(w.week)} <span class="chip">${w.list.length} words</span><span style="flex:1"></span>
-      <button class="btn small" data-a="drill" data-w="${esc(w.week)}">Practise this set</button></h3>
-    <div class="tablewrap"><table><tbody>${w.list.map(c => `<tr data-id="${esc(c.id)}">
+  el.innerHTML = groups(cards).map(g => `<div class="panel week" style="margin-bottom:14px">
+    <h3>${esc(g.week)} <span class="chip">${g.list.length}</span><span style="flex:1"></span>
+      ${g.list.some(decks.words.filter) ? `<button class="btn small" data-a="words" data-w="${esc(g.week)}">Practise words</button>` : ""}
+      <button class="btn small" data-a="tones" data-w="${esc(g.week)}">Practise pinyin</button></h3>
+    <div class="tablewrap"><table><tbody>${g.list.map(c => `<tr data-id="${esc(c.id)}">
       <td>${renderPinyin(c.pinyin, c.drill ? "sm drill" : "sm")}</td>
       <td class="han" lang="zh-CN">${esc(c.hanzi)}</td>
       <td class="muted">${esc(c.meaning || c.tip || "")}</td>
-      <td><span class="chip ${level(c)}">${level(c)}</span></td>
       <td><div class="actions">${c.audio ? `<button class="btn small" data-a="play" aria-label="Play">▶</button>` : `<span class="note">no audio</span>`}</div></td>
     </tr>`).join("")}</tbody></table></div></div>`).join("");
 }
 $("#lib").addEventListener("click", e => {
-  const b = e.target.closest("[data-a]"); if (!b) return;
-  if (b.dataset.a === "drill") { deckKey = b.dataset.w; buildDeckSelect(); location.hash = "#practice"; startRound(); }
-  if (b.dataset.a === "play") { const c = byId(b.closest("tr").dataset.id); if (c) play(c.audio); }
+  const b = e.target.closest("[data-a]"); if (!b) return; const a = b.dataset.a;
+  if (a === "play") { const c = byId(b.closest("tr").dataset.id); if (c) playFile(c.audio); return; }
+  const d = decks[a]; d.key = b.dataset.w; buildSelect(d); location.hash = "#" + a; startRound(d);
 });
 let resetArmed = false;
 $("#reset").onclick = () => {
   if (!resetArmed) { resetArmed = true; $("#reset").textContent = "Yes, reset"; $("#resetMsg").textContent = "This clears your ✓/✗ history on this device."; return; }
   progress = {}; saveProgress(); resetArmed = false; $("#reset").textContent = "Reset my progress"; $("#resetMsg").textContent = "Progress cleared.";
-  buildDeckSelect(); renderLibrary();
+  Object.values(decks).forEach(buildSelect);
 };
 
-/* ---------- routing ---------- */
-const VIEWS = ["practice", "library"];
-function currentView(){ const h = location.hash.slice(1); return VIEWS.includes(h) ? h : "practice"; }
+/* ---------- routing & keys ---------- */
+const VIEWS = ["words", "listen", "tones", "talk", "browse"];
+function currentView(){ const h = location.hash.slice(1); if (h === "practice") return "tones"; if (h === "library") return "browse"; return VIEWS.includes(h) ? h : "words"; }
 function route(){
-  const v = currentView();
+  const v = currentView(); stopAll();
   VIEWS.forEach(x => $("#v-" + x).classList.toggle("on", x === v));
   document.querySelectorAll("nav a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  if (v === "library") renderLibrary(); else renderCard();
+  if (v === "browse") renderBrowse(); else if (v === "talk") renderTalk(); else renderDeck(decks[v]);
 }
 window.addEventListener("hashchange", route);
+document.addEventListener("keydown", e => {
+  if (/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName) && e.code === "Space") { if (e.target.tagName !== "BUTTON") return; e.preventDefault(); }
+  else if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const v = currentView();
+  if (v === "talk") { if (e.code === "Space") { e.preventDefault(); talkPrimary(); } return; }
+  const d = decks[v]; if (!d) return;
+  if (e.code === "Space") { e.preventDefault(); hear(d); }
+  else if (e.key === "Enter" && d === decks.listen && !d.revealed) { e.preventDefault(); d.revealed = true; renderDeck(d); }
+  else if (e.code === "Digit1") grade(d, 0);
+  else if (e.code === "Digit2") grade(d, 1);
+  else if (e.code === "ArrowRight" && byId(d.queue[d.qi])) { d.qi++; d.revealed = false; d.listened = false; renderDeck(d); }
+});
 route();
 
-fetch("cards.json", {cache: "no-cache"})
-  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-  .then(data => {
-    cards = (Array.isArray(data) ? data : []).filter(c => c && c.id && c.pinyin).map(c => ({...c, pinyin: toMarks(c.pinyin)}));
-    loaded = true; setStatus(`${cards.length} words · progress is saved on this device`);
-    buildDeckSelect(); startRound(); route();
-  })
-  .catch(err => { loaded = true; setStatus("Couldn't load cards.json (" + err.message + "). If you opened the file directly, run it from Vercel or a local server.", true); route(); });
+/* ---------- load data ---------- */
+const getJSON = (u, fallback) => fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : fallback).catch(() => fallback);
+Promise.all([
+  fetch("cards.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+  getJSON("dialogues.json", [])
+]).then(([cd, dd]) => {
+  cards = (Array.isArray(cd) ? cd : []).filter(c => c && c.id && c.pinyin).map(c => ({...c, pinyin: toMarks(c.pinyin)}));
+  dialogues = (Array.isArray(dd) ? dd : []).filter(x => x && Array.isArray(x.lines) && x.lines.length)
+    .map(x => ({...x, lines: x.lines.map(l => ({...l, speaker: l.speaker === "B" ? "B" : "A", pinyin: toMarks(l.pinyin)}))}));
+  loaded = true;
+  const nw = cards.filter(decks.words.filter).length;
+  setStatus(`${nw} words · ${cards.length} pinyin cards · ${dialogues.length} dialogue${dialogues.length === 1 ? "" : "s"} · progress is saved on this device`);
+  Object.values(decks).forEach(d => { buildSelect(d); startRound(d); });
+  buildDialogueSelect(); route();
+}).catch(err => { loaded = true; setStatus("Couldn't load cards.json (" + err.message + "). If you opened the file directly, run it from Vercel or a local server.", true); route(); });
 })();
 </script>
 </body>
