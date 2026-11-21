@@ -116,7 +116,7 @@ td .han{font-family:var(--han);font-size:17px}
 
 /* ---- additions: tabs, word cards, dialogues ---- */
 nav{flex-wrap:wrap}
-@media (max-width:480px){nav{width:100%;justify-content:space-between}nav{gap:0}nav a{padding:6px 7px;font-size:13.5px}}
+@media (max-width:520px){nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:0;scrollbar-width:none}nav a{padding:6px 9px;font-size:14px;white-space:nowrap}}
 .en{font:500 clamp(30px,7vw,48px)/1.2 var(--display);text-wrap:balance;max-width:20ch}
 .answer .h.big{font-size:52px}
 .answer .py{font-size:clamp(28px,6vw,40px)}
@@ -138,6 +138,11 @@ nav{flex-wrap:wrap}
 .bubble .eng{font-size:13px;color:var(--muted)}
 .bubble .yourturn{font-size:13px;color:var(--accent);font-weight:600}
 .chatctl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.py.sm{flex-wrap:nowrap}td.han{white-space:nowrap}
+.addgrid{display:grid;grid-template-columns:max-content 1fr;gap:10px 12px;align-items:start}
+.addgrid>label{padding-top:8px;color:var(--muted);font-size:14px}
+.addgrid input{width:100%}
+@media (max-width:480px){.addgrid{grid-template-columns:1fr}.addgrid>label{padding-top:0}}
 .banner{font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding:4px 10px}
 </style>
 </head>
@@ -151,6 +156,7 @@ nav{flex-wrap:wrap}
       <a href="#tones" data-view="tones">Pinyin</a>
       <a href="#talk" data-view="talk">Dialogues</a>
       <a href="#browse" data-view="browse">Browse</a>
+      <a href="#add" data-view="add">Add</a>
     </nav>
   </header>
   <div class="status" id="status">Loading…</div>
@@ -213,6 +219,46 @@ nav{flex-wrap:wrap}
     <div id="lib"></div>
     <div class="bar"><span style="flex:1"></span><span class="note" id="resetMsg"></span><button class="btn small" id="reset">Reset my progress</button></div>
   </section>
+  <!-- ADD WORDS -->
+  <section class="view" id="v-add">
+    <div class="panel">
+      <h2>Add a word</h2>
+      <div class="addgrid">
+        <label for="aEn">English</label>
+        <input type="text" id="aEn" placeholder="thank you" autocomplete="off">
+        <label for="aHz">Characters</label>
+        <input type="text" id="aHz" placeholder="谢谢" lang="zh-CN" autocomplete="off" style="font-family:var(--han);font-size:18px">
+        <label for="aPy">Pinyin</label>
+        <div><input type="text" id="aPy" placeholder="xie4 xie5  or  xièxie" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:100%">
+          <div id="aPrev" class="note" style="margin-top:6px;min-height:28px"></div></div>
+        <label for="aWk">Lesson</label>
+        <div><input type="text" id="aWk" list="weekList" autocomplete="off" style="width:100%"><datalist id="weekList"></datalist>
+          <div class="note">Pick an existing lesson or type a new name.</div></div>
+      </div>
+      <div class="bar">
+        <button class="btn small" id="aHear">▶ Hear it (computer voice)</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="aQueue">Add to list</button>
+      </div>
+      <div id="aErr" class="note" style="color:var(--bad)"></div>
+    </div>
+    <div class="panel">
+      <h2>Ready to save <span class="chip" id="aCount">0</span></h2>
+      <div class="tablewrap"><table><tbody id="aList"></tbody></table></div>
+      <div class="bar"><span class="note" id="aMsg"></span><span style="flex:1"></span><button class="btn primary" id="aSave">Save to my site</button></div>
+    </div>
+    <details class="panel" id="ghPanel">
+      <summary style="cursor:pointer;font-weight:600">GitHub connection <span class="chip" id="ghState">not set up</span></summary>
+      <p class="note">Saving writes to <code>cards.json</code> in your GitHub repo. The key is stored only in this browser, never in the repo. Set it up once on each device you add words from.</p>
+      <div class="addgrid">
+        <label for="ghRepo">Repository</label><input type="text" id="ghRepo" placeholder="NBXMJ2026/Mandarin-Practice" autocapitalize="off" spellcheck="false">
+        <label for="ghBranch">Branch</label><input type="text" id="ghBranch" placeholder="main" autocapitalize="off" spellcheck="false">
+        <label for="ghToken">Access key</label><input type="password" id="ghToken" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="bar"><button class="btn small primary" id="ghSave">Save &amp; test connection</button><button class="btn small" id="ghForget">Forget key on this device</button><span class="note" id="ghMsg"></span></div>
+    </details>
+  </section>
+
   <div class="bar"><label class="tog"><input type="checkbox" id="slow"> Slow playback</label></div>
 </div>
 <audio id="player" preload="auto"></audio>
@@ -400,7 +446,7 @@ function renderDeck(d){
     body = renderPinyin(c.pinyin, c.drill ? "drill" : "") + (d.revealed
       ? `<div class="answer">${c.hanzi ? `<div class="h" lang="zh-CN">${esc(c.hanzi)}</div>` : ""}${c.meaning ? `<div class="m">${esc(c.meaning)}</div>` : ""}</div>${tip}`
       : `<p class="prompt">${c.drill ? "Say the sound out loud." : "Say it out loud. Watch the tone shapes above each syllable."}<br>Then press <b>Hear teacher</b> to compare.</p>${tip}`);
-    btn = c.audio ? (d.revealed ? "Replay teacher" : "Hear teacher") : (d.revealed ? "No recording yet" : "Show answer");
+    btn = c.audio ? (d.revealed ? "Replay teacher" : "Hear teacher") : c.hanzi ? (d.revealed ? "Replay computer voice" : "Hear it (computer voice)") : (d.revealed ? "No recording yet" : "Show answer");
   }
   el.innerHTML = meta + body + `<div class="row"><button class="btn ${d.revealed ? "" : "primary"}" data-act="hear">${btn}<kbd>Space</kbd></button></div>` +
     (d.revealed ? `<p class="note">Did you get it right?</p><div class="row grade">
@@ -418,7 +464,7 @@ function hear(d){
   const c = byId(d.queue[d.qi]); if (!c) return;
   if (d === decks.listen) { listenPlay(d); return; }
   if (!d.revealed) { d.revealed = true; renderDeck(d); }
-  if (c.audio) playFile(c.audio); else if (d === decks.words) speak(c.hanzi);
+  if (c.audio) playFile(c.audio); else if (c.hanzi) speak(c.hanzi);
 }
 function grade(d, right){
   const c = byId(d.queue[d.qi]); if (!c || !d.revealed) return;
@@ -551,20 +597,136 @@ $("#reset").onclick = () => {
   Object.values(decks).forEach(buildSelect);
 };
 
+/* ---------- add words (saved to GitHub) ---------- */
+const GH = "gh-settings-v1", RECENT = "recently-added-v1";
+const lsGet = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch (e) { return f; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let gh = lsGet(GH, {repo: "NBXMJ2026/Mandarin-Practice", branch: "main", token: ""});
+let pending = [];
+function todayLabel(){ return new Date().toLocaleDateString("en-AU", {day: "numeric", month: "short"}) + " · New words"; }
+function newId(){
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${Math.random().toString(36).slice(2, 6)}`;
+}
+function renderAdd(){
+  $("#ghRepo").value = gh.repo || ""; $("#ghBranch").value = gh.branch || "main"; $("#ghToken").value = gh.token ? "••••••••" : "";
+  $("#ghState").textContent = gh.token ? "connected" : "not set up"; $("#ghState").className = "chip " + (gh.token ? "solid" : "shaky");
+  if (!gh.token) $("#ghPanel").open = true;
+  const weeks = [...new Set(cards.filter(c => !c.drill).map(c => c.week).filter(Boolean))];
+  $("#weekList").innerHTML = weeks.map(w => `<option value="${esc(w)}">`).join("");
+  if (!$("#aWk").value) $("#aWk").value = todayLabel();
+  renderPending();
+}
+function renderPending(){
+  $("#aCount").textContent = pending.length;
+  $("#aList").innerHTML = pending.length ? pending.map((c, i) => `<tr>
+    <td>${renderPinyin(c.pinyin, "sm")}</td><td class="han" lang="zh-CN">${esc(c.hanzi)}</td><td class="muted">${esc(c.meaning)}</td>
+    <td class="note">${esc(c.week)}</td><td><div class="actions"><button class="btn small" data-rm="${i}" aria-label="Remove">✕</button></div></td></tr>`).join("")
+    : `<tr><td class="empty">Words you add appear here. Save them all in one go.</td></tr>`;
+  $("#aSave").disabled = !pending.length;
+}
+$("#aPy").addEventListener("input", () => { const v = $("#aPy").value.trim(); $("#aPrev").innerHTML = v ? renderPinyin(toMarks(v), "sm") : ""; });
+$("#aHear").onclick = () => { const h = $("#aHz").value.trim(); if (h) speak(h); else $("#aErr").textContent = "Type the characters to hear them."; };
+$("#aQueue").onclick = () => {
+  const en = $("#aEn").value.trim(), hz = $("#aHz").value.trim(), py = toMarks($("#aPy").value.trim()), wk = $("#aWk").value.trim() || todayLabel();
+  const missing = [!en && "English", !hz && "characters", !py && "pinyin"].filter(Boolean);
+  if (missing.length) { $("#aErr").textContent = "Add the " + missing.join(" and ") + " first."; return; }
+  if (/[0-9]/.test(py)) { $("#aErr").textContent = "Check the pinyin: put tone numbers right after each syllable, like xie4 xie5."; return; }
+  $("#aErr").textContent = "";
+  pending.push({id: newId(), week: wk, pinyin: py, hanzi: hz, meaning: en});
+  $("#aEn").value = $("#aHz").value = $("#aPy").value = ""; $("#aPrev").innerHTML = ""; $("#aEn").focus();
+  renderPending();
+};
+$("#aList").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (b) { pending.splice(+b.dataset.rm, 1); renderPending(); } });
+
+const b64enc = s => { const b = new TextEncoder().encode(s); let x = ""; for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(x); };
+const b64dec = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
+async function ghApi(path, opts = {}){
+  const r = await fetch(`https://api.github.com/repos/${gh.repo}/${path}`, {...opts, headers: {
+    "Accept": "application/vnd.github+json", "Authorization": "Bearer " + gh.token, "X-GitHub-Api-Version": "2022-11-28", ...(opts.headers || {})}});
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(body.message || ("HTTP " + r.status)); e.status = r.status; throw e; }
+  return body;
+}
+function ghError(e){
+  if (e.status === 401) return "GitHub didn't accept the access key. Create a new one and paste it in again.";
+  if (e.status === 403) return "The access key can't write to this repo. Give it Contents: Read and write on Mandarin-Practice.";
+  if (e.status === 404) return "Couldn't find that repo or cards.json. Check the repository name and branch.";
+  if (e.status === 409 || e.status === 422) return "The file changed while saving. Press Save again.";
+  return "Couldn't reach GitHub (" + e.message + "). Check your connection and try again.";
+}
+$("#ghSave").onclick = async () => {
+  const tok = $("#ghToken").value.trim();
+  gh = {repo: $("#ghRepo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "") || "NBXMJ2026/Mandarin-Practice",
+        branch: $("#ghBranch").value.trim() || "main", token: tok && !/^•+$/.test(tok) ? tok : gh.token};
+  if (!gh.token) { $("#ghMsg").textContent = "Paste your access key first."; return; }
+  $("#ghMsg").textContent = "Testing…";
+  try {
+    const repo = await ghApi("");
+    if (repo.permissions && !repo.permissions.push) throw Object.assign(new Error("read-only"), {status: 403});
+    await ghApi(`contents/cards.json?ref=${encodeURIComponent(gh.branch)}`);
+    lsSet(GH, gh); $("#ghMsg").textContent = "Connected. You can save words now."; $("#ghPanel").open = false;
+  } catch (e) { $("#ghMsg").textContent = ghError(e); }
+  renderAdd();
+};
+$("#ghForget").onclick = () => { gh = {...gh, token: ""}; lsSet(GH, gh); $("#ghMsg").textContent = "Key removed from this device."; renderAdd(); };
+
+$("#aSave").onclick = async () => {
+  if (!pending.length) return;
+  if (!gh.token) { $("#ghPanel").open = true; $("#aMsg").textContent = "Set up the GitHub connection below first."; return; }
+  const btn = $("#aSave"); btn.disabled = true; $("#aMsg").textContent = "Saving…";
+  const batch = pending.slice();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const f = await ghApi(`contents/cards.json?ref=${encodeURIComponent(gh.branch)}`);
+      const list = JSON.parse(b64dec(f.content));
+      const have = new Set(list.map(c => c.id));
+      const add = batch.filter(c => !have.has(c.id));
+      // newest lessons first, then the rest of the file unchanged
+      const out = [...add, ...list];
+      const text = "[\n" + out.map(c => "  " + JSON.stringify(c)).join(",\n") + "\n]\n";
+      await ghApi("contents/cards.json", {method: "PUT", body: JSON.stringify({
+        message: `Add ${add.length} word${add.length === 1 ? "" : "s"}: ${add.map(c => c.hanzi).join(" ")}`,
+        content: b64enc(text), sha: f.sha, branch: gh.branch})});
+      // show them straight away on this device while Vercel redeploys
+      const recent = lsGet(RECENT, []).concat(add); lsSet(RECENT, recent);
+      mergeCards(add);
+      pending = pending.filter(c => !batch.includes(c));
+      $("#aMsg").textContent = `Saved ${add.length} word${add.length === 1 ? "" : "s"}. Your site updates in about a minute.`;
+      renderPending(); btn.disabled = !pending.length; return;
+    } catch (e) {
+      if ((e.status === 409 || e.status === 422) && attempt === 0) continue;
+      $("#aMsg").textContent = ghError(e); btn.disabled = false; return;
+    }
+  }
+};
+function updateStatus(){
+  const nw = cards.filter(decks.words.filter).length;
+  setStatus(`${nw} words · ${cards.length} pinyin cards · ${dialogues.length} dialogue${dialogues.length === 1 ? "" : "s"} · progress is saved on this device`);
+}
+function mergeCards(list){
+  const have = new Set(cards.map(c => c.id));
+  const add = list.filter(c => !have.has(c.id)).map(c => ({...c, pinyin: toMarks(c.pinyin)}));
+  if (!add.length) return;
+  cards = add.concat(cards); updateStatus();
+  Object.values(decks).forEach(d => { buildSelect(d); if (!d.queue.length) startRound(d); });
+}
+
 /* ---------- routing & keys ---------- */
-const VIEWS = ["words", "listen", "tones", "talk", "browse"];
+const VIEWS = ["words", "listen", "tones", "talk", "browse", "add"];
 function currentView(){ const h = location.hash.slice(1); if (h === "practice") return "tones"; if (h === "library") return "browse"; return VIEWS.includes(h) ? h : "words"; }
 function route(){
   const v = currentView(); stopAll();
   VIEWS.forEach(x => $("#v-" + x).classList.toggle("on", x === v));
-  document.querySelectorAll("nav a").forEach(a => { if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  if (v === "browse") renderBrowse(); else if (v === "talk") renderTalk(); else renderDeck(decks[v]);
+  document.querySelectorAll("nav a").forEach(a => { if (a.dataset.view === v) { a.setAttribute("aria-current", "page"); try { a.scrollIntoView({block: "nearest", inline: "nearest"}); } catch (e) {} } else a.removeAttribute("aria-current"); });
+  if (v === "browse") renderBrowse(); else if (v === "talk") renderTalk(); else if (v === "add") renderAdd(); else renderDeck(decks[v]);
 }
 window.addEventListener("hashchange", route);
 document.addEventListener("keydown", e => {
   if (/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName) && e.code === "Space") { if (e.target.tagName !== "BUTTON") return; e.preventDefault(); }
   else if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   const v = currentView();
+  if (v === "add") return;
   if (v === "talk") { if (e.code === "Space") { e.preventDefault(); talkPrimary(); } return; }
   const d = decks[v]; if (!d) return;
   if (e.code === "Space") { e.preventDefault(); hear(d); }
@@ -584,9 +746,12 @@ Promise.all([
   cards = (Array.isArray(cd) ? cd : []).filter(c => c && c.id && c.pinyin).map(c => ({...c, pinyin: toMarks(c.pinyin)}));
   dialogues = (Array.isArray(dd) ? dd : []).filter(x => x && Array.isArray(x.lines) && x.lines.length)
     .map(x => ({...x, lines: x.lines.map(l => ({...l, speaker: l.speaker === "B" ? "B" : "A", pinyin: toMarks(l.pinyin)}))}));
+  // words saved from this device that the live site hasn't picked up yet
+  const ids = new Set(cards.map(c => c.id));
+  const recent = lsGet(RECENT, []).filter(c => !ids.has(c.id)); lsSet(RECENT, recent);
+  cards = recent.map(c => ({...c, pinyin: toMarks(c.pinyin)})).concat(cards);
   loaded = true;
-  const nw = cards.filter(decks.words.filter).length;
-  setStatus(`${nw} words · ${cards.length} pinyin cards · ${dialogues.length} dialogue${dialogues.length === 1 ? "" : "s"} · progress is saved on this device`);
+  updateStatus();
   Object.values(decks).forEach(d => { buildSelect(d); startRound(d); });
   buildDialogueSelect(); route();
 }).catch(err => { loaded = true; setStatus("Couldn't load cards.json (" + err.message + "). If you opened the file directly, run it from Vercel or a local server.", true); route(); });

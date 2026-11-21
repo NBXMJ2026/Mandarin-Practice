@@ -1,12 +1,13 @@
 # Mandarin Practice
 
-Five tabs:
+Six tabs:
 
 - **Words**: see the English, say it in Mandarin, then reveal the characters and pinyin and hear your teacher.
 - **Listening**: hear the Mandarin, say what it means, then reveal the English.
 - **Pinyin**: see the pinyin, say it, press **Hear teacher**. Includes the sound drills.
 - **Dialogues**: short conversations. Listen through, or play A or B: your partner's lines play automatically, and on your turn you see the English and say your line.
 - **Browse**: every word by lesson, with play buttons.
+- **Add**: type a new word (English, characters, pinyin) and save it straight to `cards.json` in this repo. Vercel redeploys and it appears on every device in about a minute. Words without a recording play in the device's Chinese voice.
 
 In Words, Listening and Pinyin you mark yourself ✓ or ✗, and each tab keeps its own progress.
 
@@ -30,6 +31,16 @@ Progress (✓/✗ history) is saved in the browser on each device. It is not sto
 2. Upload everything in this folder (keep the `audio` folder structure).
 3. In Vercel: **Add New → Project**, import the repo, leave Framework Preset as **Other**, and click **Deploy**. No build settings are needed.
 4. On your phone, open the site and use **Share → Add to Home Screen** so it opens like an app.
+
+## Setting up the Add tab (once per device)
+
+1. On GitHub: your profile picture → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**.
+2. Name it `Mandarin Practice`, pick an expiry (e.g. 1 year), and under **Repository access** choose **Only select repositories** → `Mandarin-Practice`.
+3. Under **Permissions** → **Repository permissions**, set **Contents** to **Read and write**. Leave everything else alone.
+4. **Generate token** and copy it (it starts `github_pat_`).
+5. In the app: **Add** tab → **GitHub connection** → paste it → **Save & test connection**.
+
+The key is stored only in that browser. It can only change files in this one repo. If a device is lost, delete the token on GitHub.
 
 ## Adding a new lesson each week
 
