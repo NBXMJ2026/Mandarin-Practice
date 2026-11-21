@@ -345,19 +345,19 @@ function pickVoice(){
   } catch (e) {}
 }
 if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function speak(text){
+function speak(text, pitch){
   ++playToken;
   return new Promise(res => {
     if (!("speechSynthesis" in window)) return res();
     try {
       player.pause(); speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text); u.lang = "zh-CN"; if (zhVoice) u.voice = zhVoice;
-      u.rate = $("#slow").checked ? 0.6 : 0.85; u.onend = () => res(); u.onerror = () => res();
+      u.rate = $("#slow").checked ? 0.6 : 0.85; if (pitch) u.pitch = pitch; u.onend = () => res(); u.onerror = () => res();
       speechSynthesis.speak(u);
     } catch (e) { res(); }
   });
 }
-function sayItem(x){ return x.audio ? playFile(x.audio) : (x.hanzi ? speak(x.hanzi) : Promise.resolve()); }
+function sayItem(x){ return x.audio ? playFile(x.audio) : (x.hanzi ? speak(x.hanzi, x.speaker === "B" ? 0.8 : x.speaker === "A" ? 1.1 : 0) : Promise.resolve()); }
 function stopAll(){ ++playToken; try { player.pause(); speechSynthesis.cancel(); } catch (e) {} }
 
 /* ---------- flashcard decks (shared engine) ---------- */
@@ -491,7 +491,7 @@ function lineHtml(l, i, opts){
   const me = talk.role === l.speaker, hidden = opts.hidden;
   const name = l.speaker === "A" ? (talk.dlg.a || "A") : (talk.dlg.b || "B");
   return `<div class="line ${l.speaker === "B" ? "B" : "A"} ${me ? "me" : ""} ${opts.cur ? "cur" : ""}" data-i="${i}">
-    <div class="who" title="${esc(name)}">${esc(l.speaker)}</div>
+    <div class="who" title="${esc(name)}">${esc((name.match(/[A-Za-zÀ-ž]/) || [l.speaker])[0].toUpperCase())}</div>
     <div class="bubble" role="button" tabindex="0" aria-label="${hidden ? "Your line" : "Play this line"}">
       ${hidden
         ? `<span class="yourturn">Your turn: say it in Mandarin</span><span class="eng" style="font-size:15px;color:var(--ink)">${esc(l.english)}</span>${$("#dPinyin").checked ? `<span class="pyl">${esc(l.pinyin)}</span>` : ""}`
@@ -500,6 +500,12 @@ function lineHtml(l, i, opts){
 }
 function renderTalk(){
   const chat = $("#chat"), ctl = $("#chatctl"), d = talk.dlg;
+  if (d) {
+    const hasB = (d.lines || []).some(l => l.speaker === "B");
+    if (!hasB && talk.role === "B") talk.role = "listen";
+    const bA = $('#roleSeg [data-role="A"]'), bB = $('#roleSeg [data-role="B"]');
+    bA.textContent = "I'm " + (d.a || "A"); bB.textContent = "I'm " + (d.b || "B"); bB.hidden = !hasB;
+  }
   document.querySelectorAll("#roleSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.role === talk.role));
   if (!d) { chat.innerHTML = `<p class="empty">No dialogues yet. Add some to dialogues.json.</p>`; ctl.innerHTML = ""; $("#dNote").innerHTML = ""; return; }
   $("#dNote").innerHTML = d.note ? `<p class="banner">${esc(d.note)}</p>` : "";
@@ -514,7 +520,7 @@ function renderTalk(){
   const last = chat.lastElementChild; if (last && last.scrollIntoView) last.scrollIntoView({block: "nearest"});
   if (done) {
     ctl.innerHTML = `<span class="note">Dialogue complete.</span><button class="btn primary" data-c="restart">Again</button>` +
-      (talk.role !== "listen" ? `<button class="btn" data-c="swap">Swap roles</button>` : `<button class="btn" data-c="roleA">Try it as A</button>`);
+      (talk.role !== "listen" ? ((d.lines || []).some(l => l.speaker === "B") ? `<button class="btn" data-c="swap">Swap roles</button>` : "") : `<button class="btn" data-c="roleA">Try it as ${esc(d.a || "A")}</button>`);
   } else {
     const l = lines[talk.step], mine = talk.role === l.speaker;
     if (mine && !talk.revealed) ctl.innerHTML = `<button class="btn primary" data-c="reveal">Reveal &amp; listen<kbd>Space</kbd></button>`;

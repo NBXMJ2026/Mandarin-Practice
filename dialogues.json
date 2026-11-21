@@ -1,32 +1,200 @@
 [
   {
+    "id": "2026-11-19-dialogue",
+    "title": "19 Nov · Meeting Wáng hángzhǎng",
+    "a": "Nick",
+    "b": "Wáng hángzhǎng",
+    "note": "Your teacher's dialogue. I added the characters (her notes give pinyin only), so check them with her. No recording yet, so it plays in your device's Chinese voice.",
+    "lines": [
+      {
+        "speaker": "A",
+        "hanzi": "您好，王行长。",
+        "pinyin": "Nín hǎo, Wáng háng zhǎng.",
+        "english": "Hello, President Wang."
+      },
+      {
+        "speaker": "B",
+        "hanzi": "你好。",
+        "pinyin": "Nǐ hǎo.",
+        "english": "Hello."
+      },
+      {
+        "speaker": "A",
+        "hanzi": "我是汇丰银行的市场部经理。",
+        "pinyin": "Wǒ shì Huì fēng Yín háng de shì chǎng bù jīng lǐ.",
+        "english": "I'm the Marketing Manager at HSBC."
+      },
+      {
+        "speaker": "B",
+        "hanzi": "你好。你叫什么名字？",
+        "pinyin": "Nǐ hǎo. Nǐ jiào shén me míng zi?",
+        "english": "Hello. What's your name?"
+      },
+      {
+        "speaker": "A",
+        "hanzi": "我叫Nick。",
+        "pinyin": "Wǒ jiào Nick.",
+        "english": "My name is Nick."
+      },
+      {
+        "speaker": "B",
+        "hanzi": "你好，Nick。很高兴认识你。",
+        "pinyin": "Nǐ hǎo, Nick. Hěn gāo xìng rèn shi nǐ.",
+        "english": "Hello, Nick. Very nice to meet you."
+      },
+      {
+        "speaker": "A",
+        "hanzi": "很高兴认识您。",
+        "pinyin": "Hěn gāo xìng rèn shi nín.",
+        "english": "Very nice to meet you (polite)."
+      }
+    ]
+  },
+  {
+    "id": "2026-11-19-passage",
+    "title": "19 Nov · Self introduction (Dàshān)",
+    "a": "Dàshān",
+    "note": "Your teacher reading the passage from your 19 Nov notes. Choose \"I'm Dàshān\" to say each sentence from the English first. I added the characters, so check them with her.",
+    "lines": [
+      {
+        "speaker": "A",
+        "hanzi": "我姓王，我叫大山。",
+        "pinyin": "Wǒ xìng Wáng, wǒ jiào Dà shān.",
+        "english": "My surname is Wang, and my name is Dashan.",
+        "audio": "audio/2026-11-19/p1.m4a"
+      },
+      {
+        "speaker": "A",
+        "hanzi": "我是汇丰银行市场部经理。",
+        "pinyin": "Wǒ shì Huì fēng Yín háng shì chǎng bù jīng lǐ.",
+        "english": "I am the Marketing Manager at HSBC.",
+        "audio": "audio/2026-11-19/p2.m4a"
+      },
+      {
+        "speaker": "A",
+        "hanzi": "我认识中国银行的市场部经理。",
+        "pinyin": "Wǒ rèn shi Zhōng guó Yín háng de shì chǎng bù jīng lǐ.",
+        "english": "I know the Marketing Manager of the Bank of China.",
+        "audio": "audio/2026-11-19/p3.m4a"
+      },
+      {
+        "speaker": "A",
+        "hanzi": "我不认识中国银行的行长。",
+        "pinyin": "Wǒ bú rèn shi Zhōng guó Yín háng de háng zhǎng.",
+        "english": "I don't know the President of the Bank of China.",
+        "audio": "audio/2026-11-19/p4.m4a"
+      },
+      {
+        "speaker": "A",
+        "hanzi": "中国银行的市场部经理不好。",
+        "pinyin": "Zhōng guó Yín háng de shì chǎng bù jīng lǐ bù hǎo.",
+        "english": "The Marketing Manager of the Bank of China is not nice.",
+        "audio": "audio/2026-11-19/p5.m4a"
+      },
+      {
+        "speaker": "A",
+        "hanzi": "汇丰银行的行长来悉尼，我很高兴。",
+        "pinyin": "Huì fēng Yín háng de háng zhǎng lái Xī ní, wǒ hěn gāo xìng.",
+        "english": "The President of HSBC is coming to Sydney, and I am very happy.",
+        "audio": "audio/2026-11-19/p6.m4a"
+      },
+      {
+        "speaker": "A",
+        "hanzi": "汇丰银行的行长很好。",
+        "pinyin": "Huì fēng Yín háng de háng zhǎng hěn hǎo.",
+        "english": "The President of HSBC is very nice.",
+        "audio": "audio/2026-11-19/p7.m4a"
+      }
+    ]
+  },
+  {
     "id": "greetings-1",
-    "title": "Saying hello",
+    "title": "Saying hello (practice, by Claude)",
     "a": "Friend",
     "b": "You",
     "note": "Starter dialogue written by Claude from your first lessons. Ask your teacher to check it and record it. Until then it plays in your device's Chinese voice.",
     "lines": [
-      {"speaker": "A", "hanzi": "你好！", "pinyin": "Nǐ hǎo!", "english": "Hello!"},
-      {"speaker": "B", "hanzi": "你好！", "pinyin": "Nǐ hǎo!", "english": "Hello!"},
-      {"speaker": "A", "hanzi": "你好吗？", "pinyin": "Nǐ hǎo ma?", "english": "How are you?"},
-      {"speaker": "B", "hanzi": "我很好，你呢？", "pinyin": "Wǒ hěn hǎo, nǐ ne?", "english": "I'm well. And you?"},
-      {"speaker": "A", "hanzi": "我也很好。谢谢！", "pinyin": "Wǒ yě hěn hǎo. Xièxie!", "english": "I'm well too. Thanks!"},
-      {"speaker": "B", "hanzi": "不客气。", "pinyin": "Bú kèqi.", "english": "You're welcome."}
+      {
+        "speaker": "A",
+        "hanzi": "你好！",
+        "pinyin": "Nǐ hǎo!",
+        "english": "Hello!"
+      },
+      {
+        "speaker": "B",
+        "hanzi": "你好！",
+        "pinyin": "Nǐ hǎo!",
+        "english": "Hello!"
+      },
+      {
+        "speaker": "A",
+        "hanzi": "你好吗？",
+        "pinyin": "Nǐ hǎo ma?",
+        "english": "How are you?"
+      },
+      {
+        "speaker": "B",
+        "hanzi": "我很好，你呢？",
+        "pinyin": "Wǒ hěn hǎo, nǐ ne?",
+        "english": "I'm well. And you?"
+      },
+      {
+        "speaker": "A",
+        "hanzi": "我也很好。谢谢！",
+        "pinyin": "Wǒ yě hěn hǎo. Xièxie!",
+        "english": "I'm well too. Thanks!"
+      },
+      {
+        "speaker": "B",
+        "hanzi": "不客气。",
+        "pinyin": "Bú kèqi.",
+        "english": "You're welcome."
+      }
     ]
   },
   {
     "id": "bank-1",
-    "title": "Where do you work?",
+    "title": "Where do you work? (practice, by Claude)",
     "a": "New contact",
     "b": "You",
     "note": "Starter dialogue written by Claude using your 26 Oct words (nín, yínháng, Huìfēng yínháng). Ask your teacher to check it and record it.",
     "lines": [
-      {"speaker": "A", "hanzi": "您好！", "pinyin": "Nín hǎo!", "english": "Hello! (polite)"},
-      {"speaker": "B", "hanzi": "您好！", "pinyin": "Nín hǎo!", "english": "Hello! (polite)"},
-      {"speaker": "A", "hanzi": "您在银行工作吗？", "pinyin": "Nín zài yínháng gōngzuò ma?", "english": "Do you work at a bank?"},
-      {"speaker": "B", "hanzi": "是，我在汇丰银行工作。", "pinyin": "Shì, wǒ zài Huìfēng yínháng gōngzuò.", "english": "Yes, I work at HSBC."},
-      {"speaker": "A", "hanzi": "我在中国银行工作。", "pinyin": "Wǒ zài Zhōngguó yínháng gōngzuò.", "english": "I work at Bank of China."},
-      {"speaker": "B", "hanzi": "很高兴认识您！", "pinyin": "Hěn gāoxìng rènshi nín!", "english": "Very nice to meet you!"}
+      {
+        "speaker": "A",
+        "hanzi": "您好！",
+        "pinyin": "Nín hǎo!",
+        "english": "Hello! (polite)"
+      },
+      {
+        "speaker": "B",
+        "hanzi": "您好！",
+        "pinyin": "Nín hǎo!",
+        "english": "Hello! (polite)"
+      },
+      {
+        "speaker": "A",
+        "hanzi": "您在银行工作吗？",
+        "pinyin": "Nín zài yínháng gōngzuò ma?",
+        "english": "Do you work at a bank?"
+      },
+      {
+        "speaker": "B",
+        "hanzi": "是，我在汇丰银行工作。",
+        "pinyin": "Shì, wǒ zài Huìfēng yínháng gōngzuò.",
+        "english": "Yes, I work at HSBC."
+      },
+      {
+        "speaker": "A",
+        "hanzi": "我在中国银行工作。",
+        "pinyin": "Wǒ zài Zhōngguó yínháng gōngzuò.",
+        "english": "I work at Bank of China."
+      },
+      {
+        "speaker": "B",
+        "hanzi": "很高兴认识您！",
+        "pinyin": "Hěn gāoxìng rènshi nín!",
+        "english": "Very nice to meet you!"
+      }
     ]
   }
 ]
