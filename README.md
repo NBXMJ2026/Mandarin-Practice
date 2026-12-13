@@ -5,7 +5,7 @@ Six tabs:
 - **Words**: see the English, say it in Mandarin, then reveal the characters and pinyin and hear your teacher.
 - **Listening**: hear the Mandarin, say what it means, then reveal the English.
 - **Pinyin**: see the pinyin, say it, press **Hear teacher**. Includes the sound drills.
-- **Dialogues**: short conversations. Listen through, or play A or B: your partner's lines play automatically, and on your turn you see the English and say your line.
+- **Dialogues**: short conversations. Listen through, or play a part: your partner's lines play automatically, and on your turn you see the English, press **Speak** and say your line. The app shows what it heard (missing words in red) and plays the model line. Turn on **Hands-free** to run the whole conversation without touching the screen. Speaking needs Safari on iPhone, or Chrome or Edge, and microphone permission.
 - **Browse**: every word by lesson, with play buttons.
 - **Add**: type a new word (English, characters, pinyin) and save it straight to `cards.json` in this repo. Vercel redeploys and it appears on every device in about a minute. Words without a recording play in the device's Chinese voice.
 

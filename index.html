@@ -143,6 +143,12 @@ nav{flex-wrap:wrap}
 .addgrid>label{padding-top:8px;color:var(--muted);font-size:14px}
 .addgrid input{width:100%}
 @media (max-width:480px){.addgrid{grid-template-columns:1fr}.addgrid>label{padding-top:0}}
+.okc{color:var(--good)}
+.badc{color:var(--bad);text-decoration:underline wavy;text-underline-offset:4px}
+.heard{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.line.B .heard{justify-content:flex-end}
+.recdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:6px;vertical-align:middle}
+@media (prefers-reduced-motion: no-preference){.recdot{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{opacity:.25}}}
 .banner{font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding:4px 10px}
 </style>
 </head>
@@ -208,6 +214,7 @@ nav{flex-wrap:wrap}
         <button data-role="B" aria-pressed="false">I'm B</button>
       </div>
       <label class="tog"><input type="checkbox" id="dPinyin"> Pinyin hint on my turn</label>
+      <label class="tog" id="dHandsWrap"><input type="checkbox" id="dHands"> Hands-free</label>
     </div>
     <div id="dNote"></div>
     <div class="chat" id="chat" aria-live="polite"></div>
@@ -259,7 +266,7 @@ nav{flex-wrap:wrap}
     </details>
   </section>
 
-  <div class="bar"><label class="tog"><input type="checkbox" id="slow"> Slow playback</label></div>
+  <div class="bar"><label class="tog"><input type="checkbox" id="slow"> Slow playback</label><span style="flex:1"></span><span class="note" id="voiceInfo"></span><button class="btn small" id="testVoice">Test computer voice</button></div>
 </div>
 <audio id="player" preload="auto"></audio>
 <script>
@@ -330,35 +337,67 @@ let playToken = 0;
 function playFile(src){
   const tok = ++playToken;
   return new Promise(res => {
-    try { speechSynthesis.cancel(); } catch (e) {}
+    try { if (ttsBusy()) speechSynthesis.cancel(); } catch (e) {}
     player.onended = () => res(); player.onerror = () => { setStatus("Couldn't play " + src + ". Check the file is in the audio folder.", true); res(); };
     player.src = src; player.playbackRate = $("#slow").checked ? 0.75 : 1;
     player.play().catch(() => res());
     if (tok !== playToken) res();
   });
 }
-let zhVoice = null;
+let zhVoice = null, voicesLoaded = false, currentUtt = null;
+const hasTTS = "speechSynthesis" in window;
 function pickVoice(){
   try {
-    const vs = speechSynthesis.getVoices();
-    zhVoice = vs.find(v => /^zh[-_]CN/i.test(v.lang) && /tingting|xiaoxiao|google/i.test(v.name)) || vs.find(v => /^zh[-_]CN/i.test(v.lang)) || vs.find(v => /^zh/i.test(v.lang) && !/HK|TW/i.test(v.lang)) || null;
+    const vs = speechSynthesis.getVoices(); if (vs.length) voicesLoaded = true;
+    const zh = vs.filter(v => /^zh[-_]?(CN|Hans)?/i.test(v.lang) && !/HK|TW|yue/i.test(v.lang));
+    zhVoice = zh.find(v => /tingting|xiaoxiao|yaoyao|huihui|google/i.test(v.name) && /CN/i.test(v.lang))
+           || zh.find(v => /CN/i.test(v.lang)) || zh[0] || null;
   } catch (e) {}
+  showVoice();
 }
-if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function showVoice(){
+  const el = $("#voiceInfo"); if (!el) return;
+  if (!hasTTS) el.textContent = "Computer voice: not supported in this browser.";
+  else if (zhVoice) el.textContent = "Computer voice: " + zhVoice.name.replace(/\s*\(.*\)$/, "");
+  else if (voicesLoaded) el.innerHTML = "Computer voice: <b>no Chinese voice on this device</b>. Press Test for how to add one.";
+  else el.textContent = "Computer voice: checking…";
+}
+if (hasTTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; setTimeout(pickVoice, 1500); }
+const ttsBusy = () => { try { return speechSynthesis.speaking || speechSynthesis.pending; } catch (e) { return false; } };
+function voiceProblem(){
+  if (!hasTTS) setStatus("This browser has no computer voice. Try Safari, Chrome or Edge.", true);
+  else if (voicesLoaded && !zhVoice) setStatus("No Chinese computer voice on this device. iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese. Windows: Settings → Time & language → Speech → Add voices → Chinese (Simplified).", true);
+  else setStatus("The computer voice didn't play. On iPhone, flip the silent switch off (the computer voice obeys it; your teacher's recordings don't) and check the volume.", true);
+}
 function speak(text, pitch){
   ++playToken;
   return new Promise(res => {
-    if (!("speechSynthesis" in window)) return res();
-    try {
-      player.pause(); speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.lang = "zh-CN"; if (zhVoice) u.voice = zhVoice;
-      u.rate = $("#slow").checked ? 0.6 : 0.85; if (pitch) u.pitch = pitch; u.onend = () => res(); u.onerror = () => res();
-      speechSynthesis.speak(u);
-    } catch (e) { res(); }
+    if (!hasTTS) { voiceProblem(); return res(); }
+    try { player.pause(); } catch (e) {}
+    if (!zhVoice) pickVoice();
+    if (!zhVoice && voicesLoaded) voiceProblem(); // it will try anyway, but warn: an English voice can't read characters
+    const go = () => {
+      try {
+        const u = new SpeechSynthesisUtterance(text); currentUtt = u; // keep a reference so it isn't dropped mid-speech
+        u.lang = zhVoice ? zhVoice.lang : "zh-CN"; if (zhVoice) u.voice = zhVoice;
+        u.rate = $("#slow").checked ? 0.6 : 0.85; if (pitch) u.pitch = pitch;
+        let started = false;
+        u.onstart = () => { started = true; };
+        u.onend = () => res();
+        u.onerror = e => { if (e && !/interrupted|canceled/.test(e.error || "")) voiceProblem(); res(); };
+        try { speechSynthesis.resume(); } catch (e) {}
+        speechSynthesis.speak(u);
+        setTimeout(() => { if (!started && currentUtt === u && !ttsBusy()) { voiceProblem(); res(); } }, 3000);
+      } catch (e) { voiceProblem(); res(); }
+    };
+    // Cancelling and speaking in the same instant makes some browsers drop the new phrase,
+    // so only cancel when something is actually playing, and wait a moment after.
+    if (ttsBusy()) { try { speechSynthesis.cancel(); } catch (e) {} setTimeout(go, 120); }
+    else go();
   });
 }
 function sayItem(x){ return x.audio ? playFile(x.audio) : (x.hanzi ? speak(x.hanzi, x.speaker === "B" ? 0.8 : x.speaker === "A" ? 1.1 : 0) : Promise.resolve()); }
-function stopAll(){ ++playToken; try { player.pause(); speechSynthesis.cancel(); } catch (e) {} }
+function stopAll(){ ++playToken; try { player.pause(); if (ttsBusy()) speechSynthesis.cancel(); } catch (e) {} }
 
 /* ---------- flashcard decks (shared engine) ---------- */
 const decks = {
@@ -479,24 +518,115 @@ for (const d of Object.values(decks)) {
   $(d.hints).onchange = () => renderDeck(d);
 }
 
-/* ---------- dialogues ---------- */
-const talk = {dlg: null, role: "listen", step: 0, revealed: false, playingAll: false};
+/* ---------- dialogues (with speaking practice) ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const talk = {dlg: null, role: "listen", step: 0, revealed: false, playingAll: false,
+              mic: "idle", interim: "", result: null, micMsg: "", first: {}};
+let rec = null;
+const HF = "handsfree-v1";
+const handsFree = () => !!SR && $("#dHands").checked;
+try { $("#dHands").checked = localStorage.getItem(HF) === "1"; } catch (e) {}
+$("#dHands").onchange = () => { try { localStorage.setItem(HF, $("#dHands").checked ? "1" : "0"); } catch (e) {} };
+if (!SR) $("#dHandsWrap").hidden = true;
+
 function buildDialogueSelect(){
   const sel = $("#dSel");
   sel.innerHTML = dialogues.length ? dialogues.map((x, i) => `<option value="${i}">${esc(x.title)}</option>`).join("") : `<option>No dialogues yet</option>`;
   talk.dlg = dialogues[0] || null; startTalk();
 }
-function startTalk(){ stopAll(); talk.step = 0; talk.revealed = false; talk.playingAll = false; renderTalk(); }
+function stopMic(){ if (rec) { const r = rec; rec = null; try { r.abort(); } catch (e) {} } if (talk.mic === "listening") talk.mic = "idle"; }
+function resetMic(){ stopMic(); talk.mic = "idle"; talk.interim = ""; talk.result = null; talk.micMsg = ""; }
+function startTalk(){ stopAll(); resetMic(); talk.step = 0; talk.revealed = false; talk.playingAll = false; talk.first = {}; renderTalk(); }
+
+/* compare what was heard with the line: characters in order (longest common subsequence) */
+const cjk = s => [...String(s || "")].filter(ch => /[㐀-鿿]/.test(ch));
+function compare(expectedHanzi, alts){
+  const exp = cjk(expectedHanzi);
+  const latin = (String(expectedHanzi).match(/[A-Za-z]+/g) || []).length; // names like Nick may come back as characters
+  let best = null;
+  for (const alt of alts) {
+    const got = cjk(alt), n = exp.length, m = got.length;
+    const L = Array.from({length: n + 1}, () => new Array(m + 1).fill(0));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+      L[i][j] = exp[i] === got[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    const mask = new Array(n).fill(false); let i = 0, j = 0;
+    while (i < n && j < m) { if (exp[i] === got[j]) { mask[i] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+    const hit = L[0][0], extra = Math.max(0, m - hit - latin * 3);
+    const score = n ? hit / n - 0.5 * extra / n : 1;
+    if (!best || score > best.score) best = {score, mask, heard: alt};
+  }
+  best.verdict = best.score >= 0.85 ? "ok" : best.score >= 0.5 ? "close" : "miss";
+  return best;
+}
+function micError(code){
+  if (code === "not-allowed" || code === "service-not-allowed") return "Microphone access is blocked. Allow the microphone for this site in your browser settings, then press Speak. On iPhone, Dictation may also need to be switched on.";
+  if (code === "no-speech") return "I didn't hear anything. Press Speak and try again.";
+  if (code === "audio-capture") return "No microphone found on this device.";
+  if (code === "network") return "Speech recognition needs an internet connection.";
+  return "Couldn't hear that. Press Speak and try again.";
+}
+function startListening(){
+  if (!SR) return;
+  const l = curLine(); if (!l) return;
+  ++playToken; try { player.pause(); if (ttsBusy()) speechSynthesis.cancel(); } catch (e) {} // don't let it hear itself
+  stopMic();
+  const r = new SR(); rec = r;
+  r.lang = "zh-CN"; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
+  const step = talk.step; let finals = null, err = "";
+  talk.mic = "listening"; talk.interim = ""; talk.micMsg = ""; renderTalk();
+  r.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const res = e.results[i];
+      if (res.isFinal) finals = Array.from(res, a => a.transcript); else interim += res[0].transcript;
+    }
+    talk.interim = interim || (finals && finals[0]) || "";
+    const el = document.querySelector("#chat .live"); if (el) el.textContent = talk.interim || "…";
+  };
+  r.onerror = e => { err = e.error || ""; };
+  r.onend = () => {
+    if (rec !== r) return; rec = null;
+    if (talk.step !== step || talk.mic !== "listening") return;
+    const alts = finals && finals.length ? finals : (talk.interim ? [talk.interim] : null);
+    if (alts) judge(alts);
+    else { talk.mic = "idle"; talk.micMsg = micError(err || "no-speech"); renderTalk(); }
+  };
+  try { r.start(); } catch (e) { rec = null; talk.mic = "idle"; talk.micMsg = micError("start"); renderTalk(); }
+}
+function judge(alts){
+  const l = curLine(), st = talk.step;
+  const res = compare(l.hanzi, alts);
+  talk.result = res; talk.mic = "result"; talk.revealed = true;
+  if (!(st in talk.first)) talk.first[st] = res.verdict;
+  renderTalk();
+  sayItem(l).then(() => {   // play the model answer so you hear it right after yourself
+    if (handsFree() && res.verdict === "ok" && talk.step === st && talk.mic === "result") setTimeout(() => { if (talk.step === st) talkAdvance(); }, 500);
+  });
+}
+
 function lineHtml(l, i, opts){
   const me = talk.role === l.speaker, hidden = opts.hidden;
   const name = l.speaker === "A" ? (talk.dlg.a || "A") : (talk.dlg.b || "B");
+  let inner;
+  if (hidden && opts.listening) {
+    inner = `<span class="yourturn"><span class="recdot" aria-hidden="true"></span>Listening… say it now</span><span class="eng" style="font-size:15px;color:var(--ink)">${esc(l.english)}</span><span class="live hz" lang="zh-CN">${esc(talk.interim) || "…"}</span>`;
+  } else if (hidden) {
+    inner = `<span class="yourturn">Your turn: say it in Mandarin</span><span class="eng" style="font-size:15px;color:var(--ink)">${esc(l.english)}</span>${$("#dPinyin").checked ? `<span class="pyl">${esc(l.pinyin)}</span>` : ""}`;
+  } else {
+    let hz = esc(l.hanzi);
+    if (opts.result) {   // colour each character: green = heard, red = missing
+      let k = 0;
+      hz = [...l.hanzi].map(ch => /[㐀-鿿]/.test(ch) ? `<span class="${opts.result.mask[k++] ? "okc" : "badc"}">${esc(ch)}</span>` : esc(ch)).join("");
+    }
+    inner = `<span class="hz" lang="zh-CN">${hz}</span><span class="pyl">${esc(l.pinyin)}</span><span class="eng">${esc(l.english)}</span>`;
+    if (opts.result) {
+      const v = opts.result.verdict, lab = v === "ok" ? "✓ Understood" : v === "close" ? "Nearly" : "✗ Try again";
+      inner += `<span class="heard">I heard: <span lang="zh-CN">${esc(opts.result.heard) || "(nothing)"}</span> <span class="chip ${v === "ok" ? "solid" : v === "close" ? "learning" : "shaky"}">${lab}</span></span>`;
+    }
+  }
   return `<div class="line ${l.speaker === "B" ? "B" : "A"} ${me ? "me" : ""} ${opts.cur ? "cur" : ""}" data-i="${i}">
     <div class="who" title="${esc(name)}">${esc((name.match(/[A-Za-zÀ-ž]/) || [l.speaker])[0].toUpperCase())}</div>
-    <div class="bubble" role="button" tabindex="0" aria-label="${hidden ? "Your line" : "Play this line"}">
-      ${hidden
-        ? `<span class="yourturn">Your turn: say it in Mandarin</span><span class="eng" style="font-size:15px;color:var(--ink)">${esc(l.english)}</span>${$("#dPinyin").checked ? `<span class="pyl">${esc(l.pinyin)}</span>` : ""}`
-        : `<span class="hz" lang="zh-CN">${esc(l.hanzi)}</span><span class="pyl">${esc(l.pinyin)}</span><span class="eng">${esc(l.english)}</span>`}
-    </div></div>`;
+    <div class="bubble" role="button" tabindex="0" aria-label="${hidden ? "Your line" : "Play this line"}">${inner}</div></div>`;
 }
 function renderTalk(){
   const chat = $("#chat"), ctl = $("#chatctl"), d = talk.dlg;
@@ -514,39 +644,55 @@ function renderTalk(){
   let html = "";
   for (let i = 0; i <= Math.min(talk.step, lines.length - 1); i++) {
     const l = lines[i], mine = talk.role === l.speaker, cur = i === talk.step;
-    html += lineHtml(l, i, {cur, hidden: cur && mine && !talk.revealed});
+    html += lineHtml(l, i, {cur, hidden: cur && mine && !talk.revealed, listening: cur && talk.mic === "listening", result: cur && mine ? talk.result : null});
   }
   chat.innerHTML = html || `<p class="empty">Press Start.</p>`;
   const last = chat.lastElementChild; if (last && last.scrollIntoView) last.scrollIntoView({block: "nearest"});
+  const msg = talk.micMsg ? `<p class="note" style="flex-basis:100%;text-align:center;color:var(--bad)">${esc(talk.micMsg)}</p>` : "";
   if (done) {
-    ctl.innerHTML = `<span class="note">Dialogue complete.</span><button class="btn primary" data-c="restart">Again</button>` +
-      (talk.role !== "listen" ? ((d.lines || []).some(l => l.speaker === "B") ? `<button class="btn" data-c="swap">Swap roles</button>` : "") : `<button class="btn" data-c="roleA">Try it as ${esc(d.a || "A")}</button>`);
+    const mineIdx = lines.map((l, i) => l.speaker === talk.role ? i : -1).filter(i => i >= 0);
+    const judged = mineIdx.filter(i => i in talk.first), okFirst = judged.filter(i => talk.first[i] === "ok").length;
+    ctl.innerHTML = (judged.length ? `<span class="note">Understood first time: <b>${okFirst} of ${mineIdx.length}</b> lines.</span>` : `<span class="note">Dialogue complete.</span>`) +
+      `<button class="btn primary" data-c="restart">Again</button>` +
+      (talk.role !== "listen" ? (lines.some(l => l.speaker === "B") ? `<button class="btn" data-c="swap">Swap roles</button>` : "") : `<button class="btn" data-c="roleA">Try it as ${esc(d.a || "A")}</button>`);
   } else {
     const l = lines[talk.step], mine = talk.role === l.speaker;
-    if (mine && !talk.revealed) ctl.innerHTML = `<button class="btn primary" data-c="reveal">Reveal &amp; listen<kbd>Space</kbd></button>`;
-    else ctl.innerHTML = `<button class="btn" data-c="replay">Replay line</button><button class="btn primary" data-c="next">${talk.step === lines.length - 1 ? "Finish" : "Next line"}<kbd>Space</kbd></button>` +
+    if (mine && talk.mic === "listening") ctl.innerHTML = `<button class="btn primary" data-c="stopmic">Done speaking<kbd>Space</kbd></button>`;
+    else if (mine && !talk.revealed) ctl.innerHTML = SR
+      ? `<button class="btn primary" data-c="speak">Speak<kbd>Space</kbd></button><button class="btn" data-c="reveal">Show answer</button>`
+      : `<button class="btn primary" data-c="reveal">Reveal &amp; listen<kbd>Space</kbd></button><span class="note" style="flex-basis:100%;text-align:center">Speaking practice needs Safari on iPhone, or Chrome or Edge.</span>`;
+    else ctl.innerHTML = (mine && SR ? `<button class="btn" data-c="speak">Try again</button>` : "") +
+      `<button class="btn" data-c="replay">Replay line</button><button class="btn primary" data-c="next">${talk.step === lines.length - 1 ? "Finish" : "Next line"}<kbd>Space</kbd></button>` +
       (talk.role === "listen" ? `<button class="btn" data-c="all">${talk.playingAll ? "Stop" : "Play all"}</button>` : "");
+    ctl.insertAdjacentHTML("beforeend", msg);
   }
-  const noAudio = lines.some(l => !l.audio);
-  if (noAudio && !("speechSynthesis" in window)) ctl.insertAdjacentHTML("beforeend", `<span class="note">This browser has no Chinese voice for lines without a recording.</span>`);
 }
 function curLine(){ return talk.dlg && (talk.dlg.lines || [])[talk.step]; }
-function talkAdvance(){
-  const lines = talk.dlg.lines || [];
-  talk.step++; talk.revealed = false; renderTalk();
-  const l = curLine();
-  if (l && talk.role !== l.speaker) sayItem(l);
+/* what happens when a new line comes up */
+function enterStep(){
+  renderTalk();
+  const l = curLine(); if (!l) return;
+  if (talk.role === "listen") { sayItem(l); return; }
+  if (talk.role !== l.speaker) {
+    const st = talk.step;
+    sayItem(l).then(() => {   // hands-free: partner finishes, then it's your turn
+      if (handsFree() && talk.step === st && talk.mic === "idle") setTimeout(() => { if (talk.step === st) talkAdvance(); }, 400);
+    });
+  } else if (handsFree()) startListening();
 }
+function talkAdvance(){ talk.step++; talk.revealed = false; resetMic(); enterStep(); }
+function firstLine(){ enterStep(); }
 function talkPrimary(){
-  const l = curLine(); if (!l) { startTalk(); return; }
-  if (talk.role === l.speaker && !talk.revealed) { talk.revealed = true; renderTalk(); sayItem(l); }
-  else talkAdvance();
+  const l = curLine(); if (!l) { startTalk(); firstLine(); return; }
+  const mine = talk.role === l.speaker;
+  if (mine && talk.mic === "listening") { if (rec) try { rec.stop(); } catch (e) {} return; }
+  if (mine && !talk.revealed) { if (SR) startListening(); else { talk.revealed = true; renderTalk(); sayItem(l); } return; }
+  talkAdvance();
 }
 async function playAll(){
   talk.playingAll = true; renderTalk();
   const lines = talk.dlg.lines || [];
   while (talk.playingAll && talk.step < lines.length) {
-    const tok = playToken;
     await sayItem(lines[talk.step]);
     if (!talk.playingAll) break;
     await new Promise(r => setTimeout(r, 500));
@@ -557,18 +703,20 @@ async function playAll(){
 }
 $("#chatctl").addEventListener("click", e => {
   const b = e.target.closest("[data-c]"); if (!b) return; const c = b.dataset.c;
-  if (c === "reveal" || c === "next") { talk.playingAll = false; talkPrimary(); }
+  if (c === "speak") startListening();
+  if (c === "stopmic") { if (rec) try { rec.stop(); } catch (e) {} }
+  if (c === "reveal") { const l = curLine(); stopMic(); talk.mic = "idle"; talk.revealed = true; renderTalk(); if (l) sayItem(l); }
+  if (c === "next") { talk.playingAll = false; talkAdvance(); }
   if (c === "replay") { const l = curLine(); if (l) sayItem(l); }
   if (c === "restart") { startTalk(); firstLine(); }
   if (c === "swap") { talk.role = talk.role === "A" ? "B" : "A"; startTalk(); firstLine(); }
   if (c === "roleA") { talk.role = "A"; startTalk(); firstLine(); }
   if (c === "all") { if (talk.playingAll) { talk.playingAll = false; stopAll(); renderTalk(); } else playAll(); }
 });
-function firstLine(){ const l = curLine(); if (l && talk.role !== l.speaker) sayItem(l); }
 $("#chat").addEventListener("click", e => {
   const ln = e.target.closest(".line"); if (!ln) return;
   const i = +ln.dataset.i, l = talk.dlg.lines[i];
-  if (i === talk.step && talk.role === l.speaker && !talk.revealed) { talkPrimary(); return; }
+  if (i === talk.step && talk.role === l.speaker && !talk.revealed) { if (talk.mic !== "listening") talkPrimary(); return; }
   sayItem(l);
 });
 $("#chat").addEventListener("keydown", e => { if ((e.key === "Enter") && e.target.classList.contains("bubble")) { e.preventDefault(); e.target.click(); } });
@@ -718,11 +866,14 @@ function mergeCards(list){
   Object.values(decks).forEach(d => { buildSelect(d); if (!d.queue.length) startRound(d); });
 }
 
+$("#testVoice").onclick = () => { setStatus("Playing 你好 in the computer voice…"); speak("你好，很高兴认识你").then(() => { if (!statusEl.classList.contains("err")) updateStatus(); }); };
+showVoice();
+
 /* ---------- routing & keys ---------- */
 const VIEWS = ["words", "listen", "tones", "talk", "browse", "add"];
 function currentView(){ const h = location.hash.slice(1); if (h === "practice") return "tones"; if (h === "library") return "browse"; return VIEWS.includes(h) ? h : "words"; }
 function route(){
-  const v = currentView(); stopAll();
+  const v = currentView(); stopAll(); if (typeof stopMic === "function" && v !== "talk") { stopMic(); }
   VIEWS.forEach(x => $("#v-" + x).classList.toggle("on", x === v));
   document.querySelectorAll("nav a").forEach(a => { if (a.dataset.view === v) { a.setAttribute("aria-current", "page"); try { a.scrollIntoView({block: "nearest", inline: "nearest"}); } catch (e) {} } else a.removeAttribute("aria-current"); });
   if (v === "browse") renderBrowse(); else if (v === "talk") renderTalk(); else if (v === "add") renderAdd(); else renderDeck(decks[v]);
